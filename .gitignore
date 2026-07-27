@@ -1,0 +1,25 @@
+# Python Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Goodinfo Sessions & Private Data
+data/goodinfo_session.json
+data/raw_pasted_cookies.json
+goodinfo_session.json
+raw_pasted_cookies.json
+
+# Local Generated Reports & Assets
+Report.xls
+Report.xlsx
+*.png
+assets/screenshots/*.png
+assets/snapshots/*.html
+
+# Environment Variables & Large Binaries
+.env
+.venv/
+env/
+cloudflared.exe
+.scratch/
+skills-main/
