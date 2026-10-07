@@ -42,7 +42,13 @@ ALIAS_MAP = {
     '應收帳款年增%':     '應收帳款年增(%)',
     'EPS成長%':         'EPS成長(%)',
     '單月營收年增%':     '單月營收年增(%)',
+    '單月營收年增':      '單月營收年增(%)',
     '累月營收年增%':     '累月營收年增(%)',
+    '累月營收年增':      '累月營收年增(%)',
+    '累計月營收年增':    '累月營收年增(%)',
+    '累計月營收年增率':  '累月營收年增(%)',
+    '累計月營收年增(%)': '累月營收年增(%)',
+    '累計月營收年增率(%)':'累月營收年增(%)',
 }
 
 df = df.rename(columns={k: v for k, v in ALIAS_MAP.items() if k in df.columns})
@@ -452,6 +458,227 @@ html = f"""<!DOCTYPE html>
   }}
   .ind-lbl {{ font-size: 0.68rem; color: var(--text-secondary); }}
   .ind-val {{ font-size: 0.85rem; font-weight: 700; color: var(--text-primary); }}
+
+  /* Column Customizer, Drag & Drop, & Toast */
+  .btn-custom-cols {{
+    padding: 6px 14px;
+    background: linear-gradient(135deg, rgba(59,130,246,0.18), rgba(139,92,246,0.25));
+    border: 1px solid rgba(139,92,246,0.5);
+    border-radius: 8px;
+    color: #e0e7ff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }}
+  .btn-custom-cols:hover {{
+    background: linear-gradient(135deg, rgba(59,130,246,0.32), rgba(139,92,246,0.4));
+    border-color: #a78bfa;
+    box-shadow: 0 0 16px rgba(139,92,246,0.3);
+    transform: translateY(-1px);
+  }}
+
+  thead th {{
+    cursor: grab;
+    transition: background 0.15s, border 0.15s;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }}
+  thead th.th-dragging {{
+    opacity: 0.35;
+    cursor: grabbing !important;
+    background: #1e293b !important;
+  }}
+  thead th.th-drag-over-left {{
+    border-left: 3px solid #38bdf8 !important;
+    box-shadow: -4px 0 12px rgba(56,189,248,0.7);
+  }}
+  thead th.th-drag-over-right {{
+    border-right: 3px solid #38bdf8 !important;
+    box-shadow: 4px 0 12px rgba(56,189,248,0.7);
+  }}
+
+  .col-active-container {{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 6px 2px;
+  }}
+  .col-chip-active {{
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: grab;
+    user-select: none;
+    transition: all 0.18s;
+  }}
+  .col-chip-active:hover {{
+    border-color: var(--accent-blue);
+    background: rgba(45, 62, 90, 0.95);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }}
+  .col-chip-active.chip-highlight {{
+    border-color: #38bdf8;
+    background: rgba(14, 116, 144, 0.3);
+    color: #e0f2fe;
+    font-weight: 700;
+  }}
+  .col-chip-active.chip-dragging {{
+    opacity: 0.35;
+    cursor: grabbing;
+  }}
+  .col-chip-active.chip-over {{
+    border-color: #38bdf8;
+    transform: scale(1.05);
+  }}
+  .chip-btn-move {{
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    color: var(--text-secondary);
+    padding: 2px 5px;
+    font-size: 0.65rem;
+    cursor: pointer;
+    line-height: 1;
+    transition: all 0.15s;
+  }}
+  .chip-btn-move:hover {{
+    background: var(--accent-blue);
+    color: #fff;
+    border-color: var(--accent-blue);
+  }}
+  .chip-btn-del {{
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 4px;
+    color: #f87171;
+    padding: 2px 5px;
+    font-size: 0.65rem;
+    cursor: pointer;
+    line-height: 1;
+    transition: all 0.15s;
+  }}
+  .chip-btn-del:hover {{
+    background: rgba(239,68,68,0.3);
+    color: #fff;
+  }}
+
+  .col-catalog-container {{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 6px 2px;
+  }}
+  .col-chip-avail {{
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px dashed rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }}
+  .col-chip-avail:hover {{
+    border-style: solid;
+    border-color: #38bdf8;
+    color: #fff;
+    background: rgba(56, 189, 248, 0.15);
+    transform: translateY(-1px);
+  }}
+  .col-chip-avail.highlight {{
+    border-color: rgba(56, 189, 248, 0.5);
+    background: rgba(56, 189, 248, 0.1);
+    color: #7dd3fc;
+    font-weight: 700;
+  }}
+  .col-chip-avail.highlight:hover {{
+    background: rgba(56, 189, 248, 0.25);
+    border-color: #38bdf8;
+  }}
+
+  .preset-btn {{
+    padding: 4px 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+  }}
+  .preset-btn:hover {{
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border-color: rgba(255,255,255,0.25);
+  }}
+
+  .cat-filter-tabs {{
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }}
+  .cat-tab-btn {{
+    padding: 3px 8px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }}
+  .cat-tab-btn:hover {{ color: var(--text-primary); }}
+  .cat-tab-btn.active {{
+    background: rgba(59,130,246,0.15);
+    border-color: rgba(59,130,246,0.35);
+    color: #60a5fa;
+    font-weight: 700;
+  }}
+
+  .toast-notification {{
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(56,189,248,0.4);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5), 0 0 15px rgba(56,189,248,0.2);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    z-index: 2000;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition: all 0.25s ease;
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }}
+  .toast-notification.active {{
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }}
 </style>
 </head>
 <body>
@@ -484,9 +711,16 @@ html = f"""<!DOCTYPE html>
     </div>
 
     <div class="filter-group">
-      <div class="filter-label">產業類別</div>
+      <div class="filter-label">產業大類（類型）</div>
+      <select id="mainCategorySelect" onchange="onMainCategoryChange()">
+        <option value="">全部大類</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <div class="filter-label">產業子類型</div>
       <select id="industrySelect" onchange="onFilterChange()">
-        <option value="">全部產業</option>
+        <option value="">全部子類型</option>
       </select>
     </div>
 
@@ -618,13 +852,13 @@ html = f"""<!DOCTYPE html>
       </div>
       <div class="chart-card">
         <div class="chart-card-header">
-          <span class="chart-card-title">🏢 熱門產業 Top 10</span>
+          <span class="chart-card-title">🏢 熱門產業 Top 10 <small style="font-size:11px;font-weight:normal;color:#94a3b8;margin-left:6px;">(點擊直條圖可連動篩選)</small></span>
         </div>
         <div class="chart-container"><canvas id="industryChart"></canvas></div>
       </div>
       <div class="chart-card">
         <div class="chart-card-header">
-          <span class="chart-card-title">🎯 總分分布直方圖</span>
+          <span class="chart-card-title">🎯 總分分布直方圖 <small style="font-size:11px;font-weight:normal;color:#94a3b8;margin-left:6px;">(點擊直條圖可連動篩選分數區間)</small></span>
         </div>
         <div class="chart-container"><canvas id="histChart"></canvas></div>
       </div>
@@ -654,12 +888,23 @@ html = f"""<!DOCTYPE html>
           <span style="font-size:0.75rem; color:var(--text-secondary); font-weight:400;">(共 <span id="tableCount">0</span> 檔標的)</span>
         </div>
         
-        <div class="view-tabs">
+        <div class="view-tabs" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <button class="view-tab-btn active" id="vt-all" onclick="switchTableView('all')">🌐 完整全覽數據</button>
           <button class="view-tab-btn" id="vt-valuation" onclick="switchTableView('valuation')">💰 股價/成交量/PER/PEG Focus</button>
           <button class="view-tab-btn" id="vt-growth" onclick="switchTableView('growth')">🚀 成長性與 3年PEG Focus</button>
           <button class="view-tab-btn" id="vt-scores" onclick="switchTableView('scores')">🏆 五維度評分 Focus</button>
+          <button class="view-tab-btn" id="vt-custom" onclick="switchTableView('custom')" style="border-color: rgba(139,92,246,0.35); color: #c084fc;">📐 專案自訂視圖</button>
+          <button class="btn-custom-cols" onclick="openColumnCustomizer()" title="自訂調整欄位項目與順序">
+            <span>⚙️</span> 專案欄位自訂
+          </button>
         </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:-2px; padding:0 2px; flex-wrap:wrap; gap:6px;">
+        <span style="font-size:0.73rem; color:var(--text-muted); display:inline-flex; align-items:center; gap:5px;">
+          <span>💡</span> <span>提示：可直接<strong>按住表頭左右拖曳</strong>自由移動欄位項目順序，或點擊右上角<strong>「⚙️ 專案欄位自訂」</strong>增減欄位與重排</span>
+        </span>
+        <span id="activeColCountHint" style="font-size:0.73rem; color:var(--accent-cyan); font-weight:600;"></span>
       </div>
 
       <div class="table-wrapper">
@@ -731,6 +976,92 @@ html = f"""<!DOCTYPE html>
   </div>
 </div>
 
+<!-- COLUMN CUSTOMIZER MODAL -->
+<div id="colCustomModal" class="modal-backdrop" onclick="if(event.target===this) closeColumnCustomizer()">
+  <div class="modal-content" style="max-width:860px; max-height:88vh;">
+    <div class="modal-header">
+      <div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:1.25rem;">📐</span>
+          <h3 style="font-size:1.15rem; font-weight:700; color:#fff;">專案欄位自訂與順序調整</h3>
+          <span id="colModalViewBadge" class="badge badge-blue">視圖：完整全覽</span>
+        </div>
+        <p style="font-size:0.75rem; color:var(--text-secondary); margin-top:4px;">
+          自由移動調整欄位項目順序（拖曳或點擊 ◀ ▶ 箭頭），點擊可加入「累月營收年增」等指標
+        </p>
+      </div>
+      <button class="modal-close-btn" onclick="closeColumnCustomizer()">✕</button>
+    </div>
+
+    <div class="modal-body" style="padding:18px 22px; gap:16px;">
+      <!-- Presets bar -->
+      <div style="background:rgba(15,22,38,0.7); border:1px solid var(--border); border-radius:12px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <span style="font-size:0.75rem; font-weight:700; color:var(--text-secondary);">🚀 快速範本套用：</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="preset-btn" onclick="applyColPreset('all')">🌐 預設全覽 (含累月營收年增)</button>
+          <button class="preset-btn" onclick="applyColPreset('growth')">🚀 成長性 Focus</button>
+          <button class="preset-btn" onclick="applyColPreset('valuation')">💰 股價估值 Focus</button>
+          <button class="preset-btn" onclick="applyColPreset('scores')">🏆 五維度評分 Focus</button>
+          <button class="preset-btn" onclick="applyColPreset('all_possible')">📋 全部 42 個欄位</button>
+        </div>
+      </div>
+
+      <!-- Active Columns Section -->
+      <div class="modal-section-card" style="padding:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <h4 style="font-size:0.82rem; margin:0;">
+            <span>📋 當前顯示欄位</span>
+            <span style="font-size:0.72rem; color:var(--text-secondary); font-weight:400;">
+              (共 <span id="colModalActiveCount" style="color:var(--accent-cyan); font-weight:700;">0</span> 個項目，可拖曳或按 ◀ ▶ 調整順序)
+            </span>
+          </h4>
+          <div style="display:flex; gap:8px;">
+            <button class="preset-btn" onclick="resetModalColsToDefault()" style="font-size:0.72rem;">🔄 恢復預設</button>
+            <button class="preset-btn" onclick="clearModalCols()" style="font-size:0.72rem; color:#f87171;">🗑️ 清空</button>
+          </div>
+        </div>
+        <div id="colActiveList" class="col-active-container"></div>
+      </div>
+
+      <!-- Available Columns Section -->
+      <div class="modal-section-card" style="padding:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h4 style="font-size:0.82rem; margin:0;">
+            <span>➕ 點擊加入其他欄位項目</span>
+            <span style="font-size:0.72rem; color:var(--text-muted); font-weight:400;">(點選標籤即可加入上方表格)</span>
+          </h4>
+          <div class="cat-filter-tabs" id="catalogCatTabs">
+            <button class="cat-tab-btn active" onclick="filterCatalog('全部')">全部</button>
+            <button class="cat-tab-btn" onclick="filterCatalog('成長性')">🚀 成長性</button>
+            <button class="cat-tab-btn" onclick="filterCatalog('基本行情')">🏢 基本行情</button>
+            <button class="cat-tab-btn" onclick="filterCatalog('估值')">💰 估值</button>
+            <button class="cat-tab-btn" onclick="filterCatalog('獲利能力')">📊 獲利能力</button>
+            <button class="cat-tab-btn" onclick="filterCatalog('財務體質')">🛡️ 財務體質</button>
+            <button class="cat-tab-btn" onclick="filterCatalog('籌碼動能')">👥 籌碼動能</button>
+            <button class="cat-tab-btn" onclick="filterCatalog('評分')">🏆 評分</button>
+          </div>
+        </div>
+        <div id="colCatalogList" class="col-catalog-container"></div>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="padding:14px 22px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,41,0.6); flex-wrap:wrap; gap:10px;">
+      <span style="font-size:0.75rem; color:var(--text-muted);">
+        💾 設定將自動保存在瀏覽器，重新整理後自動保留自訂欄位
+      </span>
+      <div style="display:flex; gap:10px;">
+        <button class="modal-btn" onclick="closeColumnCustomizer()">取消</button>
+        <button class="modal-btn" onclick="saveAndApplyCustomColumns()" style="background:var(--accent-blue); border-color:var(--accent-blue); font-weight:700;">
+          💾 儲存並套用欄位
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING TOAST -->
+<div id="toastNotification" class="toast-notification"></div>
+
 <script>
 let RAW_DATA = {data_json};
 let INDUSTRIES = {industries_json};
@@ -743,9 +1074,182 @@ let sortCol = '總分';
 let sortDir = 'desc';
 let activeViewMode = 'all';
 
+const ALL_AVAILABLE_COLUMNS = [
+  // 基本行情
+  {{ key: '評分排名', label: '排名', cat: '基本行情' }},
+  {{ key: '代號', label: '代號', cat: '基本行情' }},
+  {{ key: '名稱', label: '名稱', cat: '基本行情' }},
+  {{ key: '產業別', label: '產業', cat: '基本行情' }},
+  {{ key: '股本(億)', label: '股本(億)', cat: '基本行情' }},
+  {{ key: '成交價', label: '成交價(元)', cat: '基本行情' }},
+  {{ key: '成交張數', label: '成交張數', cat: '基本行情' }},
+  {{ key: '分類', label: '分類', cat: '基本行情' }},
+
+  // 評分
+  {{ key: '總分', label: '總分', cat: '評分' }},
+  {{ key: 'D1_成長性', label: 'D1成長', cat: '評分' }},
+  {{ key: 'D2_獲利品質', label: 'D2品質', cat: '評分' }},
+  {{ key: 'D3_估值', label: 'D3估值', cat: '評分' }},
+  {{ key: 'D4_財務體質', label: 'D4體質', cat: '評分' }},
+  {{ key: 'D5_籌碼動能', label: 'D5籌碼', cat: '評分' }},
+
+  // 成長性指標
+  {{ key: '累月營收年增(%)', label: '累月營收年增%', cat: '成長性' }},
+  {{ key: '單月營收年增(%)', label: '單月營收年增%', cat: '成長性' }},
+  {{ key: 'EPS成長(%)', label: 'EPS成長%', cat: '成長性' }},
+  {{ key: 'PEG(本益成長比)', label: '3年PEG', cat: '成長性' }},
+  {{ key: 'EPS增25', label: '2025 EPS增%', cat: '成長性' }},
+  {{ key: 'EPS增24', label: '2024 EPS增%', cat: '成長性' }},
+  {{ key: 'EPS增23', label: '2023 EPS增%', cat: '成長性' }},
+  {{ key: 'EPS增22', label: '2022 EPS增%', cat: '成長性' }},
+  {{ key: '營收增25', label: '2025 營收增%', cat: '成長性' }},
+  {{ key: '營收增24', label: '2024 營收增%', cat: '成長性' }},
+  {{ key: '營收增23', label: '2023 營收增%', cat: '成長性' }},
+  {{ key: '營收增22', label: '2022 營收增%', cat: '成長性' }},
+
+  // 估值
+  {{ key: 'PER', label: '本益比', cat: '估值' }},
+  {{ key: 'PBR', label: '股價淨值比', cat: '估值' }},
+  {{ key: '殖利率(%)', label: '殖利率%', cat: '估值' }},
+
+  // 獲利能力
+  {{ key: '毛利率(%)', label: '毛利率%', cat: '獲利能力' }},
+  {{ key: '營業利益率(%)', label: '營益率%', cat: '獲利能力' }},
+  {{ key: '淨利率(%)', label: '淨利率%', cat: '獲利能力' }},
+  {{ key: 'ROE(%)', label: 'ROE%', cat: '獲利能力' }},
+
+  // 財務體質
+  {{ key: '速動比(%)', label: '速動比%', cat: '財務體質' }},
+  {{ key: '存貨週轉率', label: '存貨週轉率', cat: '財務體質' }},
+  {{ key: '現金流量(%)', label: '現金流量%', cat: '財務體質' }},
+  {{ key: '每股FCF(元)', label: '每股FCF', cat: '財務體質' }},
+  {{ key: '應收帳款年增(%)', label: '應收帳款年增%', cat: '財務體質' }},
+
+  // 籌碼動能
+  {{ key: '外資買超(張)', label: '外資買超', cat: '籌碼動能' }},
+  {{ key: '投信買超(張)', label: '投信買超', cat: '籌碼動能' }},
+  {{ key: '外資持股(%)', label: '外資持股%', cat: '籌碼動能' }},
+  {{ key: '融資使用率(%)', label: '融資使用率%', cat: '籌碼動能' }}
+];
+
+const DEFAULT_PRESETS = {{
+  'all': [
+    {{ key:'評分排名', label:'排名' }},
+    {{ key:'代號', label:'代號' }},
+    {{ key:'名稱', label:'名稱' }},
+    {{ key:'產業別', label:'產業' }},
+    {{ key:'成交價', label:'成交價(元)' }},
+    {{ key:'成交張數', label:'成交張數' }},
+    {{ key:'PER', label:'本益比' }},
+    {{ key:'PEG(本益成長比)', label:'3年PEG' }},
+    {{ key:'累月營收年增(%)', label:'累月營收年增%' }},
+    {{ key:'毛利率(%)', label:'毛利率%' }},
+    {{ key:'殖利率(%)', label:'殖利率%' }},
+    {{ key:'營業利益率(%)', label:'營益率%' }},
+    {{ key:'ROE(%)', label:'ROE%' }},
+    {{ key:'單月營收年增(%)', label:'單月營收年增%' }},
+    {{ key:'EPS成長(%)', label:'EPS成長%' }},
+    {{ key:'分類', label:'分類' }},
+    {{ key:'總分', label:'總分' }},
+    {{ key:'EPS增25', label:'2025 EPS增%' }},
+    {{ key:'營收增25', label:'2025 營收增%' }},
+    {{ key:'D1_成長性', label:'D1成長' }},
+    {{ key:'D2_獲利品質', label:'D2品質' }},
+    {{ key:'D3_估值', label:'D3估值' }},
+    {{ key:'D4_財務體質', label:'D4體質' }},
+    {{ key:'D5_籌碼動能', label:'D5籌碼' }}
+  ],
+  'valuation': [
+    {{ key:'評分排名', label:'排名' }}, {{ key:'代號', label:'代號' }}, {{ key:'名稱', label:'名稱' }},
+    {{ key:'產業別', label:'產業' }}, {{ key:'成交價', label:'成交價(元)' }}, {{ key:'成交張數', label:'成交張數' }},
+    {{ key:'PER', label:'本益比 (PER)' }}, {{ key:'PEG(本益成長比)', label:'PEG (本益成長比)' }},
+    {{ key:'累月營收年增(%)', label:'累月營收年增%' }}, {{ key:'毛利率(%)', label:'毛利率%' }},
+    {{ key:'PBR', label:'股價淨值比' }}, {{ key:'殖利率(%)', label:'現金殖利率%' }},
+    {{ key:'營業利益率(%)', label:'營益率%' }}, {{ key:'ROE(%)', label:'ROE%' }},
+    {{ key:'分類', label:'分類' }}, {{ key:'總分', label:'總分' }},
+    {{ key:'D3_估值', label:'D3估值分' }}
+  ],
+  'growth': [
+    {{ key:'評分排名', label:'排名' }}, {{ key:'代號', label:'代號' }}, {{ key:'名稱', label:'名稱' }},
+    {{ key:'產業別', label:'產業' }}, {{ key:'成交價', label:'成交價(元)' }},
+    {{ key:'PER', label:'本益比' }}, {{ key:'PEG(本益成長比)', label:'3年PEG' }},
+    {{ key:'累月營收年增(%)', label:'累月營收年增%' }}, {{ key:'單月營收年增(%)', label:'單月營收年增%' }},
+    {{ key:'EPS成長(%)', label:'EPS成長%' }},
+    {{ key:'毛利率(%)', label:'毛利率%' }},
+    {{ key:'分類', label:'分類' }}, {{ key:'總分', label:'總分' }},
+    {{ key:'EPS增25', label:'2025 EPS增%' }}, {{ key:'EPS增24', label:'2024 EPS增%' }}, {{ key:'EPS增23', label:'2023 EPS增%' }},
+    {{ key:'D1_成長性', label:'D1成長分' }}
+  ],
+  'scores': [
+    {{ key:'評分排名', label:'排名' }}, {{ key:'代號', label:'代號' }}, {{ key:'名稱', label:'名稱' }},
+    {{ key:'產業別', label:'產業' }}, {{ key:'成交價', label:'成交價(元)' }},
+    {{ key:'PER', label:'PER' }}, {{ key:'PEG(本益成長比)', label:'PEG' }},
+    {{ key:'累月營收年增(%)', label:'累月營收年增%' }}, {{ key:'毛利率(%)', label:'毛利率%' }},
+    {{ key:'分類', label:'分類' }}, {{ key:'總分', label:'總分' }},
+    {{ key:'D1_成長性', label:'D1成長' }}, {{ key:'D2_獲利品質', label:'D2品質' }},
+    {{ key:'D3_估值', label:'D3估值' }}, {{ key:'D4_財務體質', label:'D4體質' }}, {{ key:'D5_籌碼動能', label:'D5籌碼' }},
+    {{ key:'殖利率(%)', label:'殖利率%' }}
+  ],
+  'custom': [
+    {{ key:'評分排名', label:'排名' }},
+    {{ key:'代號', label:'代號' }},
+    {{ key:'名稱', label:'名稱' }},
+    {{ key:'產業別', label:'產業' }},
+    {{ key:'成交價', label:'成交價(元)' }},
+    {{ key:'成交張數', label:'成交張數' }},
+    {{ key:'PER', label:'本益比' }},
+    {{ key:'PEG(本益成長比)', label:'3年PEG' }},
+    {{ key:'累月營收年增(%)', label:'累月營收年增%' }},
+    {{ key:'毛利率(%)', label:'毛利率%' }},
+    {{ key:'殖利率(%)', label:'殖利率%' }},
+    {{ key:'營業利益率(%)', label:'營益率%' }},
+    {{ key:'ROE(%)', label:'ROE%' }},
+    {{ key:'單月營收年增(%)', label:'單月營收年增%' }},
+    {{ key:'EPS成長(%)', label:'EPS成長%' }},
+    {{ key:'分類', label:'分類' }},
+    {{ key:'總分', label:'總分' }}
+  ]
+}};
+
+const STORAGE_KEY = 'goodinfo_table_columns_v3';
+let currentColumns = {{}};
+
+function initColumnPreferences() {{
+  try {{
+    // 自動清理舊版設定快取，確保新版預設欄位順序直接生效
+    localStorage.removeItem('goodinfo_table_columns_v1');
+    localStorage.removeItem('goodinfo_table_columns_v2');
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {{
+      currentColumns = JSON.parse(saved);
+    }}
+  }} catch(e) {{
+    console.warn('載入欄位設定失敗，使用預設值', e);
+  }}
+}}
+
+function getTableColumns() {{
+  const mode = activeViewMode;
+  if (currentColumns[mode] && Array.isArray(currentColumns[mode]) && currentColumns[mode].length > 0) {{
+    return currentColumns[mode];
+  }}
+  return DEFAULT_PRESETS[mode] || DEFAULT_PRESETS['all'];
+}}
+
+function setTableColumns(mode, cols) {{
+  currentColumns[mode] = cols;
+  try {{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(currentColumns));
+  }} catch(e) {{}}
+}}
+
+initColumnPreferences();
+
 let catChartInst = null;
 let industryChartInst = null;
 let histChartInst = null;
+let histScoreRange = null;
 let scatterChartInst = null;
 let radarChartInst = null;
 let modalTrendChartInst = null;
@@ -776,20 +1280,108 @@ const ALIAS_MAP = {{
   '應收帳款年增%':     '應收帳款年增(%)',
   'EPS成長%':         'EPS成長(%)',
   '單月營收年增%':     '單月營收年增(%)',
-  '累月營收年增%':     '累月營收年增(%)'
+  '單月營收年增':      '單月營收年增(%)',
+  '累月營收年增%':     '累月營收年增(%)',
+  '累月營收年增':      '累月營收年增(%)',
+  '累計月營收年增':    '累月營收年增(%)',
+  '累計月營收年增率':  '累月營收年增(%)',
+  '累計月營收年增(%)': '累月營收年增(%)',
+  '累計月營收年增率(%)':'累月營收年增(%)'
 }};
 
+const MAIN_CATEGORY_MAP = {{
+  '💻 電子科技': [
+    '半導體業', '電腦及週邊設備業', '光電業', '電子零組件業', '電子通路業', 
+    '其他電子業', '通信網路業', '資訊服務業', '數位雲端'
+  ],
+  '🏭 傳產與重工': [
+    '水泥工業', '食品工業', '塑膠工業', '紡織纖維', '電器電纜', '化學工業', 
+    '橡膠工業', '造紙工業', '鋼鐵工業', '汽車工業', '電機機械', '玻璃陶瓷'
+  ],
+  '🏛️ 金融保險與地產': [
+    '金控業', '銀行業', '保險業', '證券業', '建材營造業', '不動產投資信託證券'
+  ],
+  '🚢 民生生技與服務': [
+    '航運業', '觀光餐旅', '貿易百貨業', '油電燃氣業', '綠能環保', '生技醫療業', 
+    '農業科技業', '文化創意業', '運動休閒', '居家生活', '其他業'
+  ],
+  '📈 ETF / ETN / 證券': [
+    '國內成分股ETF', '國外成分股ETF', '債券ETF', '固定收益ETF', '多資產ETF', 
+    '期貨ETF', 'ETN', '存託憑證'
+  ]
+}};
+
+function getMainCategory(subInd) {{
+  if (!subInd) return '其他類別';
+  for (const [mainCat, subList] of Object.entries(MAIN_CATEGORY_MAP)) {{
+    if (subList.includes(subInd)) return mainCat;
+  }}
+  return '其他類別';
+}}
+
 function rebuildIndustryDropdown() {{
-  const indSelect = document.getElementById('industrySelect');
-  const currVal = indSelect.value;
-  indSelect.innerHTML = '<option value="">全部產業</option>';
-  INDUSTRIES.forEach(ind => {{
+  const mainSelect = document.getElementById('mainCategorySelect');
+  const subSelect = document.getElementById('industrySelect');
+  if (!mainSelect || !subSelect) return;
+
+  const currMain = mainSelect.value;
+  const currSub = subSelect.value;
+
+  const existingMains = new Set();
+  INDUSTRIES.forEach(ind => existingMains.add(getMainCategory(ind)));
+
+  mainSelect.innerHTML = '<option value="">全部大類</option>';
+  Object.keys(MAIN_CATEGORY_MAP).concat(['其他類別']).forEach(mainCat => {{
+    if (existingMains.has(mainCat) || mainCat === '其他類別') {{
+      const opt = document.createElement('option');
+      opt.value = mainCat;
+      opt.textContent = mainCat;
+      mainSelect.appendChild(opt);
+    }}
+  }});
+
+  if (Array.from(mainSelect.options).some(o => o.value === currMain)) {{
+    mainSelect.value = currMain;
+  }}
+
+  updateSubCategoryDropdown();
+  if (Array.from(subSelect.options).some(o => o.value === currSub)) {{
+    subSelect.value = currSub;
+  }}
+}}
+
+function updateSubCategoryDropdown() {{
+  const mainSelect = document.getElementById('mainCategorySelect');
+  const subSelect = document.getElementById('industrySelect');
+  if (!mainSelect || !subSelect) return;
+
+  const selectedMain = mainSelect.value;
+  const currSub = subSelect.value;
+
+  subSelect.innerHTML = selectedMain ? `<option value="">全部 ${{selectedMain}}</option>` : '<option value="">全部子類型</option>';
+
+  const availableSubs = INDUSTRIES.filter(ind => {{
+    if (!selectedMain) return true;
+    return getMainCategory(ind) === selectedMain;
+  }});
+
+  availableSubs.forEach(ind => {{
     const opt = document.createElement('option');
     opt.value = ind;
     opt.textContent = ind;
-    indSelect.appendChild(opt);
+    subSelect.appendChild(opt);
   }});
-  indSelect.value = currVal;
+
+  if (availableSubs.includes(currSub)) {{
+    subSelect.value = currSub;
+  }} else {{
+    subSelect.value = '';
+  }}
+}}
+
+function onMainCategoryChange() {{
+  updateSubCategoryDropdown();
+  onFilterChange();
 }}
 
 rebuildIndustryDropdown();
@@ -949,6 +1541,9 @@ function parseHTMLTableReport(htmlText) {{
     '融資使用(%)':                       '融資使用率(%)',
     '成交價合計殖利率':                  '殖利率(%)',
     '累月營收年增(%)':                   '累月營收年增(%)',
+    '累月營收年增':                      '累月營收年增(%)',
+    '累計月營收年增率(%)':               '累月營收年增(%)',
+    '累計月營收年增率':                  '累月營收年增(%)',
     '最新單季營收季增(%)':               '營收季增(%)',
     '單月營收年增(%)':                   '單月營收年增(%)',
     '最新年度每股盈餘增減(%)':           'EPS成長(%)',
@@ -1263,10 +1858,15 @@ function onFilterChange() {{
 
 function applyFilters() {{
   const search = document.getElementById('searchInput').value.trim().toLowerCase();
+  const mainCat = document.getElementById('mainCategorySelect') ? document.getElementById('mainCategorySelect').value : '';
   const ind = document.getElementById('industrySelect').value;
   const minScore = parseFloat(document.getElementById('minScore').value) || 0;
   const maxPer   = parseFloat(document.getElementById('maxPer').value);
   const minRoe   = parseFloat(document.getElementById('minRoe').value);
+
+  if (histScoreRange && histScoreRange[0] !== minScore) {{
+    histScoreRange = null;
+  }}
 
   const filterRev3 = document.getElementById('filterRevGrowth3Y').checked;
   const filterEps3 = document.getElementById('filterEpsGrowth3Y').checked;
@@ -1277,9 +1877,22 @@ function applyFilters() {{
 
   filteredData = RAW_DATA.filter(d => {{
     if (search && !String(d['代號']).toLowerCase().includes(search) && !String(d['名稱']).toLowerCase().includes(search)) return false;
+    if (mainCat && getMainCategory(d['產業別']) !== mainCat) return false;
     if (ind && d['產業別'] !== ind) return false;
     if (!checkedCats.includes(d['分類'])) return false;
-    if ((d['總分'] || 0) < minScore) return false;
+
+    if (histScoreRange) {{
+      const s = d['總分'] || 0;
+      const minB = histScoreRange[0];
+      const maxB = histScoreRange[1];
+      if (maxB >= 100) {{
+        if (s < minB || s > 100) return false;
+      }} else {{
+        if (s < minB || s >= maxB) return false;
+      }}
+    }} else {{
+      if ((d['總分'] || 0) < minScore) return false;
+    }}
     if (maxPer < 500 && d['PER'] && parseFloat(d['PER']) > maxPer) return false;
     if (minRoe > -100 && (parseFloat(d['ROE(%)']) || -999) < minRoe) return false;
 
@@ -1347,51 +1960,94 @@ function updateKPIs() {{
 function switchTableView(mode) {{
   activeViewMode = mode;
   document.querySelectorAll('.view-tab-btn').forEach(btn => btn.classList.remove('active'));
-  document.getElementById('vt-' + mode).classList.add('active');
+  const btn = document.getElementById('vt-' + mode);
+  if (btn) btn.classList.add('active');
   renderTable();
 }}
 
-function getTableColumns() {{
-  if (activeViewMode === 'growth') {{
-    return [
-      {{ key:'評分排名', label:'排名' }}, {{ key:'代號', label:'代號' }}, {{ key:'名稱', label:'名稱' }},
-      {{ key:'產業別', label:'產業' }}, {{ key:'成交價', label:'成交價(元)' }}, {{ key:'分類', label:'分類' }}, {{ key:'總分', label:'總分' }},
-      {{ key:'PEG(本益成長比)', label:'3年PEG' }}, {{ key:'EPS成長(%)', label:'EPS成長%' }},
-      {{ key:'單月營收年增(%)', label:'單月營收年增%' }}, {{ key:'累月營收年增(%)', label:'累月營收年增%' }},
-      {{ key:'EPS增25', label:'2025 EPS增%' }}, {{ key:'EPS增24', label:'2024 EPS增%' }}, {{ key:'EPS增23', label:'2023 EPS增%' }},
-      {{ key:'D1_成長性', label:'D1成長分' }}
-    ];
-  }} else if (activeViewMode === 'valuation') {{
-    return [
-      {{ key:'評分排名', label:'排名' }}, {{ key:'代號', label:'代號' }}, {{ key:'名稱', label:'名稱' }},
-      {{ key:'產業別', label:'產業' }}, {{ key:'成交價', label:'成交價(元)' }}, {{ key:'成交張數', label:'成交張數' }},
-      {{ key:'分類', label:'分類' }}, {{ key:'總分', label:'總分' }},
-      {{ key:'PER', label:'本益比 (PER)' }}, {{ key:'PEG(本益成長比)', label:'PEG (本益成長比)' }},
-      {{ key:'PBR', label:'股價淨值比' }}, {{ key:'殖利率(%)', label:'現金殖利率%' }},
-      {{ key:'毛利率(%)', label:'毛利率%' }}, {{ key:'營業利益率(%)', label:'營益率%' }}, {{ key:'ROE(%)', label:'ROE%' }},
-      {{ key:'D3_估值', label:'D3估值分' }}
-    ];
-  }} else if (activeViewMode === 'scores') {{
-    return [
-      {{ key:'評分排名', label:'排名' }}, {{ key:'代號', label:'代號' }}, {{ key:'名稱', label:'名稱' }},
-      {{ key:'產業別', label:'產業' }}, {{ key:'成交價', label:'成交價(元)' }}, {{ key:'分類', label:'分類' }}, {{ key:'總分', label:'總分' }},
-      {{ key:'D1_成長性', label:'D1成長' }}, {{ key:'D2_獲利品質', label:'D2品質' }},
-      {{ key:'D3_估值', label:'D3估值' }}, {{ key:'D4_財務體質', label:'D4體質' }}, {{ key:'D5_籌碼動能', label:'D5籌碼' }},
-      {{ key:'PER', label:'PER' }}, {{ key:'PEG(本益成長比)', label:'PEG' }}, {{ key:'殖利率(%)', label:'殖利率%' }}
-    ];
+// 表頭拖曳調整欄位項目
+let isThDragging = false;
+let dragStartTime = 0;
+let draggedColIdx = null;
+
+function handleThDragStart(e, idx) {{
+  isThDragging = true;
+  dragStartTime = Date.now();
+  draggedColIdx = idx;
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', idx);
+  e.currentTarget.classList.add('th-dragging');
+}}
+
+function handleThDragEnter(e, idx) {{
+  e.preventDefault();
+}}
+
+function handleThDragOver(e, idx) {{
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  if (draggedColIdx === null || draggedColIdx === idx) {{
+    e.currentTarget.classList.remove('th-drag-over-left', 'th-drag-over-right');
+    return;
   }}
+  const rect = e.currentTarget.getBoundingClientRect();
+  const isRight = (e.clientX - rect.left) > rect.width / 2;
+  if (isRight) {{
+    e.currentTarget.classList.remove('th-drag-over-left');
+    e.currentTarget.classList.add('th-drag-over-right');
+  }} else {{
+    e.currentTarget.classList.remove('th-drag-over-right');
+    e.currentTarget.classList.add('th-drag-over-left');
+  }}
+}}
+
+function handleThDragLeave(e, idx) {{
+  e.currentTarget.classList.remove('th-drag-over-left', 'th-drag-over-right');
+}}
+
+function handleThDrop(e, targetIdx) {{
+  e.preventDefault();
+  e.stopPropagation();
+  const th = e.currentTarget;
+  const isRight = th.classList.contains('th-drag-over-right');
+  th.classList.remove('th-drag-over-left', 'th-drag-over-right');
   
-  return [
-    {{ key:'評分排名', label:'排名' }}, {{ key:'代號', label:'代號' }}, {{ key:'名稱', label:'名稱' }},
-    {{ key:'產業別', label:'產業' }}, {{ key:'成交價', label:'成交價(元)' }}, {{ key:'成交張數', label:'成交張數' }},
-    {{ key:'分類', label:'分類' }}, {{ key:'總分', label:'總分' }},
-    {{ key:'PER', label:'本益比' }}, {{ key:'PEG(本益成長比)', label:'3年PEG' }}, {{ key:'殖利率(%)', label:'殖利率%' }},
-    {{ key:'毛利率(%)', label:'毛利率%' }}, {{ key:'營業利益率(%)', label:'營益率%' }}, {{ key:'ROE(%)', label:'ROE%' }},
-    {{ key:'EPS成長(%)', label:'EPS成長%' }}, {{ key:'單月營收年增(%)', label:'單月營收年增%' }},
-    {{ key:'EPS增25', label:'2025 EPS增%' }}, {{ key:'營收增25', label:'2025 營收增%' }},
-    {{ key:'D1_成長性', label:'D1成長' }}, {{ key:'D2_獲利品質', label:'D2品質' }}, {{ key:'D3_估值', label:'D3估值' }},
-    {{ key:'D4_財務體質', label:'D4體質' }}, {{ key:'D5_籌碼動能', label:'D5籌碼' }}
-  ];
+  if (draggedColIdx === null || draggedColIdx === targetIdx) return;
+  
+  const fromIdx = draggedColIdx;
+  let cols = [...getTableColumns()];
+  const [moved] = cols.splice(fromIdx, 1);
+  
+  let insertIdx = targetIdx;
+  if (fromIdx < targetIdx) {{
+    insertIdx = isRight ? targetIdx : targetIdx - 1;
+  }} else {{
+    insertIdx = isRight ? targetIdx + 1 : targetIdx;
+  }}
+  insertIdx = Math.max(0, Math.min(cols.length, insertIdx));
+  cols.splice(insertIdx, 0, moved);
+  
+  setTableColumns(activeViewMode, cols);
+  renderTable();
+  showToast(`✅ 已將「${{moved.label}}」移動至第 ${{insertIdx + 1}} 欄`);
+}}
+
+function handleThDragEnd(e) {{
+  e.currentTarget.classList.remove('th-dragging');
+  document.querySelectorAll('thead th').forEach(el => {{
+    el.classList.remove('th-drag-over-left', 'th-drag-over-right', 'th-dragging');
+  }});
+  setTimeout(() => {{
+    isThDragging = false;
+    draggedColIdx = null;
+  }}, 80);
+}}
+
+function onHeaderClick(colKey) {{
+  if (isThDragging || (Date.now() - dragStartTime < 250 && draggedColIdx !== null)) {{
+    return;
+  }}
+  sortTable(colKey);
 }}
 
 function sortTable(col) {{
@@ -1400,14 +2056,213 @@ function sortTable(col) {{
   applyFilters();
 }}
 
+// 浮動訊息 Toast
+let toastTimeout = null;
+function showToast(msg) {{
+  const toast = document.getElementById('toastNotification');
+  if (!toast) return;
+  toast.innerHTML = `<span>⚡</span> <span>${{msg}}</span>`;
+  toast.classList.add('active');
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {{
+    toast.classList.remove('active');
+  }}, 2500);
+}}
+
+// 專案欄位自訂彈跳視窗管理
+let modalActiveCols = [];
+let modalCatalogCategory = '全部';
+let draggedModalChipIdx = null;
+
+function openColumnCustomizer() {{
+  modalActiveCols = [...getTableColumns()];
+  const viewNames = {{
+    'all': '🌐 完整全覽數據',
+    'growth': '🚀 成長性 Focus',
+    'valuation': '💰 股價估值 Focus',
+    'scores': '🏆 五維度評分 Focus',
+    'custom': '📐 專案自訂視圖'
+  }};
+  const badge = document.getElementById('colModalViewBadge');
+  if (badge) badge.textContent = `視圖：${{viewNames[activeViewMode] || activeViewMode}}`;
+  
+  renderModalColumns();
+  document.getElementById('colCustomModal').classList.add('active');
+}}
+
+function closeColumnCustomizer() {{
+  document.getElementById('colCustomModal').classList.remove('active');
+}}
+
+function renderModalColumns() {{
+  document.getElementById('colModalActiveCount').textContent = modalActiveCols.length;
+  
+  // Render active chips
+  const activeContainer = document.getElementById('colActiveList');
+  activeContainer.innerHTML = modalActiveCols.map((c, idx) => {{
+    const isSpecial = c.key === '累月營收年增(%)';
+    return `
+      <div class="col-chip-active ${{isSpecial ? 'chip-highlight' : ''}}"
+           draggable="true"
+           ondragstart="handleChipDragStart(event, ${{idx}})"
+           ondragover="handleChipDragOver(event, ${{idx}})"
+           ondragleave="handleChipDragLeave(event)"
+           ondrop="handleChipDrop(event, ${{idx}})"
+           ondragend="handleChipDragEnd(event)">
+        <span style="opacity:0.5; font-size:0.7rem; cursor:grab;">⠿</span>
+        <span style="font-size:0.65rem; color:var(--text-muted); font-weight:700;">#${{idx + 1}}</span>
+        <span style="font-weight:600;">${{c.label}}</span>
+        ${{isSpecial ? '<span style="font-size:0.6rem; background:rgba(56,189,248,0.25); color:#38bdf8; padding:1px 4px; border-radius:4px; font-weight:700;">★焦點</span>' : ''}}
+        <div style="display:flex; gap:3px; margin-left:4px;">
+          <button class="chip-btn-move" title="向左/前移動" onclick="moveModalCol(${{idx}}, -1)" ${{idx===0 ? 'disabled style="opacity:0.3;"' : ''}}>◀</button>
+          <button class="chip-btn-move" title="向右/後移動" onclick="moveModalCol(${{idx}}, 1)" ${{idx===modalActiveCols.length-1 ? 'disabled style="opacity:0.3;"' : ''}}>▶</button>
+          <button class="chip-btn-del" title="隱藏/移除欄位" onclick="removeModalCol(${{idx}})">✕</button>
+        </div>
+      </div>
+    `;
+  }}).join('');
+
+  // Render catalog
+  const catalogContainer = document.getElementById('colCatalogList');
+  const activeKeys = new Set(modalActiveCols.map(c => c.key));
+  let availList = ALL_AVAILABLE_COLUMNS.filter(c => !activeKeys.has(c.key));
+  if (modalCatalogCategory !== '全部') {{
+    availList = availList.filter(c => c.cat === modalCatalogCategory);
+  }}
+
+  if (availList.length === 0) {{
+    catalogContainer.innerHTML = `<span style="font-size:0.75rem; color:var(--text-muted); padding:10px;">🎉 所有本類別欄位皆已加入上方清單！</span>`;
+  }} else {{
+    catalogContainer.innerHTML = availList.map(c => {{
+      const isReq = c.key === '累月營收年增(%)';
+      return `
+        <div class="col-chip-avail ${{isReq ? 'highlight' : ''}}" onclick="addModalCol('${{c.key}}')" title="點擊加入欄位清單">
+          <span style="font-weight:700; color:var(--accent-blue);">+</span>
+          <span>${{c.label}}</span>
+          ${{isReq ? '<span style="font-size:0.6rem; background:#38bdf8; color:#0f172a; padding:0 4px; border-radius:3px; font-weight:800;">推薦</span>' : ''}}
+        </div>
+      `;
+    }}).join('');
+  }}
+}}
+
+function moveModalCol(idx, dir) {{
+  const targetIdx = idx + dir;
+  if (targetIdx < 0 || targetIdx >= modalActiveCols.length) return;
+  const temp = modalActiveCols[idx];
+  modalActiveCols[idx] = modalActiveCols[targetIdx];
+  modalActiveCols[targetIdx] = temp;
+  renderModalColumns();
+}}
+
+function removeModalCol(idx) {{
+  if (modalActiveCols.length <= 1) {{
+    alert('⚠️ 請至少保留一個欄位項目！');
+    return;
+  }}
+  modalActiveCols.splice(idx, 1);
+  renderModalColumns();
+}}
+
+function addModalCol(key) {{
+  const found = ALL_AVAILABLE_COLUMNS.find(c => c.key === key);
+  if (!found) return;
+  modalActiveCols.push({{ key: found.key, label: found.label }});
+  renderModalColumns();
+}}
+
+function filterCatalog(cat) {{
+  modalCatalogCategory = cat;
+  document.querySelectorAll('#catalogCatTabs .cat-tab-btn').forEach(btn => {{
+    btn.classList.toggle('active', btn.textContent.includes(cat));
+  }});
+  renderModalColumns();
+}}
+
+function handleChipDragStart(e, idx) {{
+  draggedModalChipIdx = idx;
+  e.dataTransfer.effectAllowed = 'move';
+  e.currentTarget.classList.add('chip-dragging');
+}}
+function handleChipDragOver(e, idx) {{
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  e.currentTarget.classList.add('chip-over');
+}}
+function handleChipDragLeave(e) {{
+  e.currentTarget.classList.remove('chip-over');
+}}
+function handleChipDrop(e, targetIdx) {{
+  e.preventDefault();
+  e.currentTarget.classList.remove('chip-over');
+  if (draggedModalChipIdx === null || draggedModalChipIdx === targetIdx) return;
+  const [moved] = modalActiveCols.splice(draggedModalChipIdx, 1);
+  modalActiveCols.splice(targetIdx, 0, moved);
+  renderModalColumns();
+}}
+function handleChipDragEnd(e) {{
+  e.currentTarget.classList.remove('chip-dragging');
+  document.querySelectorAll('.col-chip-active').forEach(c => c.classList.remove('chip-over', 'chip-dragging'));
+  draggedModalChipIdx = null;
+}}
+
+function applyColPreset(name) {{
+  if (name === 'all_possible') {{
+    modalActiveCols = ALL_AVAILABLE_COLUMNS.map(c => ({{ key: c.key, label: c.label }}));
+  }} else if (DEFAULT_PRESETS[name]) {{
+    modalActiveCols = [...DEFAULT_PRESETS[name]];
+  }}
+  renderModalColumns();
+}}
+
+function resetModalColsToDefault() {{
+  modalActiveCols = [...(DEFAULT_PRESETS[activeViewMode] || DEFAULT_PRESETS['all'])];
+  renderModalColumns();
+}}
+
+function clearModalCols() {{
+  modalActiveCols = [
+    {{ key:'評分排名', label:'排名' }},
+    {{ key:'代號', label:'代號' }},
+    {{ key:'名稱', label:'名稱' }}
+  ];
+  renderModalColumns();
+}}
+
+function saveAndApplyCustomColumns() {{
+  if (modalActiveCols.length === 0) {{
+    alert('⚠️ 欄位清單不能為空！');
+    return;
+  }}
+  setTableColumns(activeViewMode, modalActiveCols);
+  renderTable();
+  closeColumnCustomizer();
+  showToast(`🎉 專案欄位已更新！共套用 ${{modalActiveCols.length}} 個欄位`);
+}}
+
+initColumnPreferences();
+
 function renderTable() {{
   const columns = getTableColumns();
   const thead = document.getElementById('tableHead');
   thead.innerHTML = `
     <tr>
-      ${{columns.map(c => `
-        <th onclick="sortTable('${{c.key}}')" data-col="${{c.key}}" class="${{sortCol===c.key ? (sortDir==='desc'?'sort-desc':'sort-asc') : ''}}">
-          ${{c.label}}
+      ${{columns.map((c, idx) => `
+        <th draggable="true"
+            ondragstart="handleThDragStart(event, ${{idx}})"
+            ondragover="handleThDragOver(event, ${{idx}})"
+            ondragenter="handleThDragEnter(event, ${{idx}})"
+            ondragleave="handleThDragLeave(event, ${{idx}})"
+            ondrop="handleThDrop(event, ${{idx}})"
+            ondragend="handleThDragEnd(event)"
+            onclick="onHeaderClick('${{c.key}}')"
+            data-col="${{c.key}}"
+            title="按住左右拖曳可移動欄位順序 ｜ 點擊可排序"
+            class="${{sortCol===c.key ? (sortDir==='desc'?'sort-desc':'sort-asc') : ''}}">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:4px; pointer-events:none;">
+            <span class="col-drag-grip" style="opacity:0.4; font-size:0.7rem; cursor:grab;">⠿</span>
+            <span style="flex:1;">${{c.label}}</span>
+          </div>
         </th>
       `).join('')}}
     </tr>
@@ -1416,6 +2271,8 @@ function renderTable() {{
   const tbody = document.getElementById('tableBody');
   const page = filteredData;
   document.getElementById('tableCount').textContent = filteredData.length;
+  const hintEl = document.getElementById('activeColCountHint');
+  if (hintEl) hintEl.textContent = `當前視圖共 ${{columns.length}} 欄位項目 (可自由拖曳調整)`;
 
   const scoreBarCols = ['總分','D1_成長性','D2_獲利品質','D3_估值','D4_財務體質','D5_籌碼動能'];
   const posnegCols = ['EPS成長(%)','單月營收年增(%)','累月營收年增(%)','應收帳款年增(%)','外資買超(張)','投信買超(張)','EPS增25','EPS增24','EPS增23','EPS增22','營收增25','營收增24','營收增23','營收增22'];
@@ -1430,6 +2287,7 @@ function renderTable() {{
         if (col === '分類') return `<td><span class="cat-pill cat-${{String(val).replace('🟢 ','').replace('🟡 ','').replace('🔵 ','').replace('⚫ ','')}}">${{val}}</span></td>`;
         if (col === '成交價') return `<td style="font-weight:700; color:#fff;">${{val != null && val !== '' ? val : '-'}}</td>`;
         if (col === '成交張數') return `<td style="color:#94a3b8;">${{val != null && val !== '' ? Number(val).toLocaleString() : '-'}}</td>`;
+        if (col === '股本(億)') return `<td>${{val != null && val !== '' ? val + '億' : '-'}}</td>`;
         if (col === 'PEG(本益成長比)') {{
           const num = parseFloat(val);
           if (!isNaN(num) && num > 0) {{
@@ -1523,13 +2381,41 @@ function renderIndustryChart() {{
     type:'bar',
     data:{{
       labels: sorted.map(s=>s[0]),
-      datasets:[{{ data:sorted.map(s=>s[1]),
-        backgroundColor:'rgba(99,179,237,0.6)', borderColor:'#63b3ed', borderWidth:1, borderRadius:4,
+      datasets:[{{
+        data:sorted.map(s=>s[1]),
+        backgroundColor:'rgba(99,179,237,0.65)',
+        borderColor:'#63b3ed',
+        borderWidth:1,
+        borderRadius:4,
+        hoverBackgroundColor:'rgba(56,178,172,0.9)',
+        hoverBorderColor:'#319795'
       }}]
     }},
     options:{{
-      indexAxis:'y', responsive:true, maintainAspectRatio:false,
-      plugins:{{ legend:{{display:false}}, tooltip:{{ callbacks:{{ label: ctx=>`${{ctx.parsed.x}} 檔` }} }} }},
+      indexAxis:'y',
+      responsive:true,
+      maintainAspectRatio:false,
+      onClick: (e, elements) => {{
+        if (elements && elements.length > 0) {{
+          const index = elements[0].index;
+          const clickedInd = sorted[index][0];
+          selectIndustryFromChart(clickedInd);
+        }}
+      }},
+      onHover: (event, chartElement) => {{
+        const target = event.native ? event.native.target : event.target;
+        if (target) {{
+          target.style.cursor = chartElement && chartElement.length > 0 ? 'pointer' : 'default';
+        }}
+      }},
+      plugins:{{
+        legend:{{display:false}},
+        tooltip:{{
+          callbacks:{{
+            label: ctx=>`${{ctx.parsed.x}} 檔個股 (點擊連動篩選排行榜)`
+          }}
+        }}
+      }},
       scales:{{
         x:{{ grid:{{color:'rgba(255,255,255,0.04)'}}, ticks:{{font:{{size:10}}}}}},
         y:{{ grid:{{display:false}}, ticks:{{font:{{size:10}}}}}}
@@ -1538,27 +2424,115 @@ function renderIndustryChart() {{
   }});
 }}
 
+function selectIndustryFromChart(indName) {{
+  if (!indName) return;
+  const mainSelect = document.getElementById('mainCategorySelect');
+  const subSelect = document.getElementById('industrySelect');
+  const mainCat = getMainCategory(indName);
+
+  if (mainSelect) {{
+    mainSelect.value = mainCat;
+    updateSubCategoryDropdown();
+  }}
+  if (subSelect) {{
+    subSelect.value = indName;
+  }}
+  onFilterChange();
+
+  const tableSec = document.querySelector('.table-section');
+  if (tableSec) {{
+    tableSec.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+  }}
+}}
+
 function renderHistChart() {{
   if (typeof Chart === 'undefined') return;
   destroyChart(histChartInst);
   const bins = Array.from({{length:10}},(_,i) => i*10);
-  const counts = bins.map(b => filteredData.filter(d => (d['總分']||0) >= b && (d['總分']||0) < b+10).length);
-  const colors = bins.map(b => b >= 70?'rgba(52,211,153,0.7)':b>=58?'rgba(251,191,36,0.7)':'rgba(96,165,250,0.5)');
+  const counts = bins.map(b => filteredData.filter(d => {{
+    const s = d['總分'] || 0;
+    return b === 90 ? (s >= 90 && s <= 100) : (s >= b && s < b + 10);
+  }}).length);
+
+  const colors = bins.map(b => {{
+    if (histScoreRange && histScoreRange[0] === b) {{
+      return 'rgba(245,158,11,0.95)';
+    }}
+    return b >= 70 ? 'rgba(52,211,153,0.7)' : b >= 58 ? 'rgba(251,191,36,0.7)' : 'rgba(96,165,250,0.5)';
+  }});
+
+  const borderColors = bins.map(b => {{
+    if (histScoreRange && histScoreRange[0] === b) {{
+      return '#f59e0b';
+    }}
+    return b >= 70 ? '#10b981' : b >= 58 ? '#f59e0b' : '#3b82f6';
+  }});
+
   histChartInst = new Chart(document.getElementById('histChart'), {{
     type:'bar',
     data:{{
       labels:bins.map(b=>`${{b}}-${{b+10}}`),
-      datasets:[{{ data:counts, backgroundColor:colors, borderRadius:4 }}]
+      datasets:[{{
+        data:counts,
+        backgroundColor:colors,
+        borderColor:borderColors,
+        borderWidth: bins.map(b => (histScoreRange && histScoreRange[0] === b) ? 2.5 : 1),
+        borderRadius:4,
+        hoverBackgroundColor:'rgba(245,158,11,0.9)'
+      }}]
     }},
     options:{{
-      responsive:true, maintainAspectRatio:false,
-      plugins:{{ legend:{{display:false}} }},
+      responsive:true,
+      maintainAspectRatio:false,
+      onClick: (e, elements) => {{
+        if (elements && elements.length > 0) {{
+          const index = elements[0].index;
+          const minB = bins[index];
+          const maxB = minB + 10;
+          selectScoreRangeFromChart(minB, maxB);
+        }}
+      }},
+      onHover: (event, chartElement) => {{
+        const target = event.native ? event.native.target : event.target;
+        if (target) {{
+          target.style.cursor = chartElement && chartElement.length > 0 ? 'pointer' : 'default';
+        }}
+      }},
+      plugins:{{
+        legend:{{display:false}},
+        tooltip:{{
+          callbacks:{{
+            label: ctx => `${{ctx.parsed.y}} 檔個股 (點擊連動篩選 ${{bins[ctx.dataIndex]}}-${{bins[ctx.dataIndex]+10}} 分區間個股)`
+          }}
+        }}
+      }},
       scales:{{
         x:{{ grid:{{display:false}}, ticks:{{font:{{size:9}}}}}},
         y:{{ grid:{{color:'rgba(255,255,255,0.04)'}}, ticks:{{font:{{size:9}}}}}}
       }}
     }}
   }});
+}}
+
+function selectScoreRangeFromChart(minB, maxB) {{
+  if (histScoreRange && histScoreRange[0] === minB && histScoreRange[1] === maxB) {{
+    histScoreRange = null;
+    document.getElementById('minScore').value = 0;
+    document.getElementById('minScoreVal').textContent = '0';
+    updateRangeStyle(document.getElementById('minScore'));
+  }} else {{
+    histScoreRange = [minB, maxB];
+    document.getElementById('minScore').value = minB;
+    document.getElementById('minScoreVal').textContent = `${{minB}}~${{maxB}}`;
+    updateRangeStyle(document.getElementById('minScore'));
+  }}
+
+  onFilterChange();
+
+  const tableSec = document.querySelector('.table-section');
+  if (tableSec) {{
+    tableSec.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+  }}
 }}
 
 function renderScatterChart() {{
@@ -1858,6 +2832,10 @@ function renderIndicatorGrid(d) {{
   const fields = [
     {{ label: '成交價', val: d['成交價'], unit: '元' }},
     {{ label: '成交張數', val: d['成交張數'], unit: '張' }},
+    {{ label: '股本', val: d['股本(億)'], unit: '億' }},
+    {{ label: '累月營收年增', val: d['累月營收年增(%)'], unit: '%' }},
+    {{ label: '單月營收年增', val: d['單月營收年增(%)'], unit: '%' }},
+    {{ label: 'EPS成長率', val: d['EPS成長(%)'], unit: '%' }},
     {{ label: '3年PEG', val: d['PEG(本益成長比)'], unit: '' }},
     {{ label: 'PER', val: d['PER'], unit: '倍' }},
     {{ label: 'PBR', val: d['PBR'], unit: '倍' }},
@@ -1873,6 +2851,7 @@ function renderIndicatorGrid(d) {{
     {{ label: '外資買超', val: d['外資買超(張)'], unit: '張' }},
     {{ label: '投信買超', val: d['投信買超(張)'], unit: '張' }},
     {{ label: '外資持股比', val: d['外資持股(%)'], unit: '%' }},
+    {{ label: '融資使用率', val: d['融資使用率(%)'], unit: '%' }},
     {{ label: '殖利率', val: d['殖利率(%)'], unit: '%' }}
   ];
   container.innerHTML = fields.map(f => `
@@ -1884,7 +2863,10 @@ function renderIndicatorGrid(d) {{
 }}
 
 function resetFilters() {{
+  histScoreRange = null;
   document.getElementById('searchInput').value = '';
+  if (document.getElementById('mainCategorySelect')) document.getElementById('mainCategorySelect').value = '';
+  updateSubCategoryDropdown();
   document.getElementById('industrySelect').value = '';
   document.getElementById('minScore').value = 0;
   document.getElementById('maxPer').value = 500;

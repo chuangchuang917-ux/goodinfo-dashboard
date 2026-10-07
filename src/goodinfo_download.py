@@ -42,19 +42,30 @@ def main():
     print("==================================================================")
 
     with sync_playwright() as p:
-        print("正在啟動背景瀏覽器...")
-        browser = p.chromium.launch(
-            headless=True,
-            args=[
-                "--disable-blink-features=AutomationControlled",
-                "--no-sandbox",
-                "--disable-setuid-sandbox",
-                "--disable-dev-shm-usage"
-            ]
-        )
+        print("正在啟動瀏覽器...")
+        try:
+            browser = p.chromium.launch(
+                channel="chrome",
+                headless=False,
+                args=[
+                    "--disable-blink-features=AutomationControlled",
+                    "--no-sandbox",
+                    "--disable-setuid-sandbox",
+                    "--disable-dev-shm-usage"
+                ]
+            )
+        except Exception:
+            browser = p.chromium.launch(
+                headless=False,
+                args=[
+                    "--disable-blink-features=AutomationControlled",
+                    "--no-sandbox",
+                    "--disable-setuid-sandbox",
+                    "--disable-dev-shm-usage"
+                ]
+            )
         
         context_opts = {
-            "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
             "viewport": {"width": 1440, "height": 900}
         }
         if os.path.exists(session_path):
@@ -64,22 +75,23 @@ def main():
         context = browser.new_context(**context_opts)
         page = context.new_page()
 
-        def block_ads(route):
-            url = route.request.url.lower()
-            if any(d in url for d in ["googlesyndication", "doubleclick", "pagead", "adservice", "popads"]):
-                route.abort()
-            else:
-                route.continue_()
-
-        page.route("**/*", block_ads)
-
         print("正在導航至 Goodinfo 股票頁面...")
         try:
             page.goto(target_url, wait_until="domcontentloaded", timeout=45000)
         except Exception as e:
             print(f"⚠️ 頁面加載提醒: {e}")
 
-        page.wait_for_selector("select#selSHEET", timeout=20000)
+        print("等待 Cloudflare 驗證與網頁選單載入 (select#selSHEET)...")
+        for attempt in range(25):
+            try:
+                page.wait_for_selector("select#selSHEET", timeout=3000)
+                if page.locator("select#selSHEET").count() > 0:
+                    print("✅ 網頁與選單已成功載入！")
+                    break
+            except Exception:
+                time.sleep(1)
+        else:
+            page.wait_for_selector("select#selSHEET", timeout=10000)
 
         # === Step 1: 切換自訂欄位，並等待 AJAX postback 完全靜止 ===
         print("正在選取自訂欄位群組 '自訂欄位_陳喬泓選股'...")
@@ -118,20 +130,25 @@ def main():
             """)
             print("✅ JS 強制設定 99999 完成！")
 
-        print("等待全量台股數據載入 (約 15~25 秒)...")
+        print("等待全量台股數據載入 (約 30~60 秒)...")
         try:
             page.wait_for_function(
                 "document.querySelectorAll('table#tblStockList tbody tr').length > 1000",
-                timeout=30000
+                timeout=90000
             )
             row_count = page.eval_on_selector_all("table#tblStockList tbody tr", "r => r.length")
-            print(f"✅ 全量數據載入完成！共 {row_count} 行")
+            print(f"✅ 全量數據載入完成！共 {row_count} 行，額外等待 5 秒確保穩定...")
+            time.sleep(5)
         except Exception as e:
             try:
                 row_count = page.eval_on_selector_all("table#tblStockList tbody tr", "r => r.length")
             except Exception:
                 row_count = 0
             print(f"⚠️ 等待提醒: {e}，目前 {row_count} 行")
+            if row_count < 500:
+                print("❌ 資料量不足，放棄匯出。請稍後重試。")
+                browser.close()
+                sys.exit(1)
 
         print("正在觸發「匯出XLS」報表下載...")
         with page.expect_download(timeout=35000) as download_info:
